@@ -172,6 +172,17 @@ async function verifyPage() {
   const browser = await chromium.launch({ channel: 'msedge', headless: true });
   try {
     const page = await browser.newPage();
+    const oldBite = '<article><div>Задание: нажми кнопку «ОКУНЬ»</div><div>Время на поимку: 12 секунд</div><button>Окунь</button><button>Мормышка</button><button>Отпустить</button></article>';
+    const fishingKeys = '<div>ДЕЙСТВИЯ</div><div id="game-kb"><button>Исследовать дальше</button><button>Уйти</button></div>';
+    const caught = '<p>Пойман: Бурый Буффало</p><p>Садок: 2/35</p>';
+    const nextCast = '<p>Наживки осталось: 2</p>';
+    await page.setContent(oldBite + caught + nextCast + fishingKeys);
+    const afterCast = await capture(page);
+    assert.equal(afterCast.challenge, null);
+    assert.equal(decide(afterCast, { route: new AnomalyRoute() }, rules).type, 'wait');
+    await page.setContent(oldBite + caught + nextCast + oldBite + fishingKeys);
+    const newBite = await capture(page);
+    assert.equal(decide(newBite, { route: new AnomalyRoute() }, rules).button.label, 'Окунь');
     await page.setContent('<div id="game-kb"><button>Север</button></div><div role="alert">Ошибка: не удалось выполнить ход.</div>');
     assert.equal((await capture(page)).errorText, 'Ошибка: не удалось выполнить ход.');
     await page.locator('[role="alert"]').evaluate(el => el.remove());

@@ -41,9 +41,11 @@ function readScreen() {
   const latest = history.split(/\n\s*\n/u).at(-1) ?? history;
   const buttons = keys ? buttonsIn(keys) : [];
   const challengeMatch = Array.from(history.matchAll(/Задание:\s*([^\n]+)[\s\S]{0,350}?Время на поимку/giu)).at(-1);
+  const fishingBoundary = Array.from(history.matchAll(/Наживки осталось\s*:|Пойман[ао]?\s*:|Сорвалась!/giu)).at(-1);
   let challenge = null;
   let pull = null;
-  if (keys && challengeMatch && history.length - challengeMatch.index < 900 && !buttons.some(b => /^Закинуть/u.test(b.label) && !b.disabled)) {
+  if (keys && challengeMatch && challengeMatch.index > (fishingBoundary?.index ?? -1)
+      && history.length - challengeMatch.index < 900 && !buttons.some(b => /^Закинуть/u.test(b.label) && !b.disabled)) {
     const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
     const tasks = [];
     while (walker.nextNode()) {
