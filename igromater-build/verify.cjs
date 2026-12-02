@@ -18,6 +18,11 @@ function verifyRules() {
   const markedRoute = new AnomalyRoute();
   const markedBranch = screen('Вы пришли с Запада. Проход дальше виден.\nСигнал: 20 ▲ крепнет (+4)\nЗдоровье 757/1410', ['👣 Запад', '👣 Восток', ...end]);
   assert.equal(decide(markedBranch, { route: markedRoute }, rules).button.label, '👣 Восток');
+  markedRoute.cell().parent = 'Запад';
+  markedRoute.lastSignal = { previous: 16, current: 20, reverse: 'Запад' };
+  assert.equal(decide(markedBranch, { route: markedRoute }, rules).button.label, '👣 Восток');
+  markedRoute.cell().parent = null;
+  markedRoute.lastSignal = null;
   markedRoute.cell().tried.add('Восток');
   assert.equal(decide(markedBranch, { route: markedRoute }, rules).button.label, '👣 Запад');
   markedRoute.cell().tried.add('Запад');
