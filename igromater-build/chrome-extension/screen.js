@@ -40,7 +40,7 @@ function readScreen() {
   const challengeMatch = Array.from(history.matchAll(/Задание:\s*([^\n]+)[\s\S]{0,350}?Время на поимку/giu)).at(-1);
   const fishingBoundary = Array.from(history.matchAll(/Наживки осталось\s*:|Пойман[ао]?\s*:|Сорвалась!/giu)).at(-1);
   let challenge = null;
-  let pull = null;
+  let pull = buttons.find(button => button.label === 'Тянуть' && !button.disabled) ?? null;
   if (keys && challengeMatch && challengeMatch.index > (fishingBoundary?.index ?? -1)
       && history.length - challengeMatch.index < 900 && !buttons.some(b => /^Закинуть/u.test(b.label) && !b.disabled)) {
     const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
@@ -59,7 +59,7 @@ function readScreen() {
   }
   const visibleButtons = buttonsIn(document.body, true);
   const global = visibleButtons.filter(b => !b.disabled);
-  if (!challenge && keys && !buttons.some(b => /^Закинуть/u.test(b.label) && !b.disabled) && /рыб|леск|тянуть/iu.test(history.slice(-420))) {
+  if (!pull && !challenge && keys && !buttons.some(b => /^Закинуть/u.test(b.label) && !b.disabled) && /рыб|леск|тянуть/iu.test(history.slice(-420))) {
     const pulls = global.filter(b => baseLabel(b.label) === 'Тянуть');
     if (pulls.length === 1) pull = pulls[0];
   }

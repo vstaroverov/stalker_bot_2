@@ -89,6 +89,20 @@ async function verify() {
     await panel.getByRole('button', { name: 'Обновить вкладку' }).click();
     await panel.getByText('Обновляю вкладку StalkerBot.', { exact: true }).waitFor({ timeout: 3000 });
     assert.equal(refreshRequests, 1);
+    await game.evaluate(() => {
+      document.getElementById('game-kb').innerHTML = '<button>Тянуть</button><button>Уйти</button>';
+      document.querySelector('#game-kb button').onclick = event => {
+        document.body.dataset.pulled = 'yes';
+        event.currentTarget.remove();
+      };
+    });
+    await panel.getByRole('button', { name: 'Играть / продолжить' }).click();
+    await game.waitForFunction(() => document.body.dataset.pulled === 'yes', {}, { timeout: 6000 });
+    for (let attempt = 0; attempt < 20 && !memory.journal.some(entry => entry.button === 'Тянуть'); attempt++) {
+      await new Promise(resolve => setTimeout(resolve, 50));
+    }
+    const pull = memory.journal.find(entry => entry.type === 'click' && entry.button === 'Тянуть');
+    assert.ok(pull?.millisecondsAfterReading >= 1000 && pull.millisecondsAfterReading < 2500);
     console.log('Проверены панель, запуск, пауза, нажатие, журнал и открытие резервной панели.');
   } finally {
     await browser.close();

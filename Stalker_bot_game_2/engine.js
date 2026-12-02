@@ -274,11 +274,11 @@ function decide(snapshot, memory, rules) {
   if (inAnomaly) route.settle(stats, snapshot);
 
   if (snapshot.error) return stop('Игра сообщила об ошибке. Проверьте последний ход перед продолжением.');
+  if (snapshot.pull) return choose(snapshot.pull, 'Вываживаю рыбу', { fishing: true });
   if (snapshot.challenge) {
     const answer = solveFishing(snapshot.challenge.question, snapshot.challenge.options);
     return answer ? choose(answer, 'Подсечка по условию', { fishing: true }) : stop('Не распознал условие подсечки или подходящую кнопку.');
   }
-  if (snapshot.pull) return choose(snapshot.pull, 'Вываживаю рыбу', { fishing: true });
 
   if (memory.selling) {
     if (snapshot.fishSale && !memory.saleSent) return choose(snapshot.fishSale, 'Удерживаю кнопку продажи рыбы', { sale: true, hold: true });

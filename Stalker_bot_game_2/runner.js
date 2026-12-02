@@ -277,6 +277,7 @@ async function run() {
     let nextActionAt = 0;
     let pendingButton = '';
     let pendingButtonAt = 0;
+    let pendingButtonSince = 0;
     let nextBreakAt = 0;
     let breakUntil = 0;
     let staleButtonRetries = 0;
@@ -427,6 +428,7 @@ async function run() {
         const action = decide(screen, memory, rules);
         const fishing = action.fishing || action.cast || action.fishingExit || action.selling || action.sale || action.saleReturn;
         const button = action.type === 'click' && !fishing && !action.exitRetry ? action.button.label : '';
+        const timedAction = action.fishing ? 'fishing:' + action.button.selector + ':' + action.button.label : button;
         const now = Date.now();
         if (button && now >= nextBreakAt) {
           breakUntil = now + randomInt(7000, 33001);
@@ -438,13 +440,14 @@ async function run() {
           await delay(Math.min(rules.pollMilliseconds, breakUntil - now));
           continue;
         }
-        if (button !== pendingButton) {
-          pendingButton = button;
-          pendingButtonAt = button ? now + randomInt(2000, 7001) : 0;
+        if (timedAction !== pendingButton) {
+          pendingButton = timedAction;
+          pendingButtonSince = now;
+          pendingButtonAt = timedAction ? now + (action.fishing ? randomInt(1000, 2001) : randomInt(2000, 7001)) : 0;
         }
-        const readyAt = button ? pendingButtonAt : nextActionAt;
-        if (action.type === 'click' && !action.fishing && Date.now() < readyAt) {
-          writeStatus('waiting', 'Жду обновления игровых кнопок.', screen);
+        const readyAt = timedAction ? pendingButtonAt : nextActionAt;
+        if (action.type === 'click' && Date.now() < readyAt) {
+          writeStatus('waiting', action.fishing ? 'Готовлюсь к подсечке или вываживанию.' : 'Жду обновления игровых кнопок.', screen);
           await delay(Math.min(rules.pollMilliseconds, readyAt - Date.now()));
           continue;
         }
@@ -471,7 +474,6 @@ async function run() {
         const inBattle = Boolean(action.battle);
         battleActions = inBattle ? battleActions + 1 : 0;
         if (battleActions > 15) { pause('Бой затянулся. Нужно проверить тактику.'); continue; }
-        const spottedAt = Date.now();
         try {
           await page.press(action, rules.holdMilliseconds);
         } catch (error) {
@@ -486,7 +488,7 @@ async function run() {
         }
         staleButtonRetries = 0;
         pendingButton = '';
-        log('click', action.reason, screen, { button: action.button.label, ...(action.battle ? { combat: action.battle } : {}), ...(action.fishing ? { millisecondsAfterReading: Date.now() - spottedAt } : {}) });
+        log('click', action.reason, screen, { button: action.button.label, ...(action.battle ? { combat: action.battle } : {}), ...(action.fishing ? { millisecondsAfterReading: Date.now() - pendingButtonSince } : {}) });
         if (action.entering) Object.assign(memory, { anomaly: true, route: new AnomalyRoute(), noisy: false, treating: false, medkitSent: false });
         if (action.move) { memory.route.selected(action.move.dir, action.move.signal, action.move.backtrack); memory.route.pending.before = screen.history; }
         if (action.resetTarget) memory.route.resetTarget();
