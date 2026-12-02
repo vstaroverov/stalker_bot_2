@@ -504,13 +504,20 @@ function decide(snapshot, memory, rules) {
     if (satiety.percent <= rules.snackAtOrBelowPercent) return click('Перекусить', 'Восстанавливаю сытость');
     return choose(by(/^(?:←\s*)?Зона$/iu), 'Возвращаюсь в локацию');
   }
-  const food = by(/^Сгущ[её]нка(?:\s*\(.+\))?$/iu);
-  if (food && memory.snacking) {
+  const food = buttons.map(button => {
+    const label = button.label.match(/^(Сгущ[её]нка|Туш[её]нка)(?:\s*\(\+\s*(\d+)\))?$/iu);
+    return label && { button, gain: Number(label[2] ?? (/^сгущ/iu.test(label[1]) ? 20 : 40)) };
+  }).filter(Boolean);
+  if (food.length && (memory.snacking || has('Назад') && /Что съешь\?/iu.test(tail))) {
     if (!satiety) return stop('Не удалось прочитать результат перекуса.');
-    if (satiety.current + 20 <= satiety.max) return choose(food, 'Перекусываю сгущёнкой');
+    const portion = food.find(item => item.gain > 0 && satiety.current + item.gain <= satiety.max);
+    if (portion) return choose(portion.button, 'Восстанавливаю сытость');
     return click('Назад', 'Сытости достаточно', { leaveSnack: true });
   }
-  if (memory.snacking && has('Назад')) return stop('Закончилась знакомая еда.');
+  if (memory.snacking && has('Назад')) {
+    if (satiety && satiety.percent > rules.snackAtOrBelowPercent) return click('Назад', 'Сытости достаточно', { leaveSnack: true });
+    return stop('Закончилась знакомая еда.');
+  }
   if (memory.huntDestination) return wait('Жду прибытия: ' + memory.huntDestination, 120000);
   if (!buttons.length || buttons.every(b => /^(Инвентарь|Чат игроков)$/iu.test(b.label))) return wait('Ожидаю следующий экран игры', /восстановится через 30 секунд/iu.test(tail) ? 50000 : 30000);
   return stop('Незнакомый набор действий.');
