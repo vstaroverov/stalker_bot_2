@@ -132,10 +132,12 @@ async function teachAction(message) {
   teaching = true;
   let record;
   try {
+    const hold = /^Продать всю рыбу(?:\s*\([^)]+\))?$/iu.test(button.label);
+    const holdMs = hold ? (await loadRules()).holdMilliseconds : 0;
     if (status.mode !== 'paused') throw Error('Автоигра уже возобновлена.');
-    record = await recordManual(node, false, 'panel');
+    record = await recordManual(node, hold, 'panel');
     if (!record) throw Error('Игровые кнопки изменились. Выберите действие ещё раз.');
-    await press(button, 0);
+    await press(button, holdMs);
   } catch (error) {
     if (record) recordManualResult(record, undefined, 'Действие не выполнено: ' + error.message);
     throw error;
@@ -263,7 +265,7 @@ function fingerprint(screen) {
 }
 
 function hasGameActions(screen, memory) {
-  return Boolean(screen?.hasKeyboard && screen.buttons.length || screen?.challenge || screen?.pull || screen?.fishSale || canReturnFromSale(screen, memory));
+  return Boolean(screen?.hasKeyboard && screen.buttons.length || screen?.challenge || screen?.pull || screen?.fishSale || memory?.selling && screen?.gameLink);
 }
 
 async function run() {
@@ -415,7 +417,7 @@ async function run() {
           log('reconnected', 'Игровые кнопки снова доступны.', screen);
         }
         const key = fingerprint(screen);
-        if (key === lastClick && !screen.error && !memory.exiting && !canReturnFromSale(screen, memory)) {
+        if (key === lastClick && !screen.error && !memory.exiting && !memory.saleSent && !canReturnFromSale(screen, memory)) {
           if (Date.now() - clickedAt > 18000) pause('После последнего нажатия игра не обновилась. Проверьте игровой экран.');
           await delay(rules.pollMilliseconds);
           continue;

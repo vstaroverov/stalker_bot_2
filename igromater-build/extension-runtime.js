@@ -129,10 +129,12 @@ async function teachAction(message) {
   teaching = true;
   let record;
   try {
+    const hold = /^Продать всю рыбу(?:\s*\([^)]+\))?$/iu.test(button.label);
+    const holdMs = hold ? (await loadRules()).holdMilliseconds : 0;
     if (status.mode !== 'paused') throw Error('Автоигра уже возобновлена.');
-    record = await recordManual(node, false, 'panel');
+    record = await recordManual(node, hold, 'panel');
     if (!record) throw Error('Игровые кнопки изменились. Выберите действие ещё раз.');
-    await press(button, 0);
+    await press(button, holdMs);
   } catch (error) {
     if (record) recordManualResult(record, undefined, 'Действие не выполнено: ' + error.message);
     throw error;

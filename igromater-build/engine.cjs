@@ -135,7 +135,8 @@ function forbidden(label) {
 
 function canReturnFromSale(screen, memory) {
   return Boolean(memory?.selling && screen?.gameLink &&
-    (memory.saleSent || (!screen.fishSale && /рыболовный садок/iu.test(screen.history))));
+    !screen.hasSaleControl && !screen.fishSale &&
+    (screen.saleComplete || /рыболовный садок/iu.test(screen.history)));
 }
 
 function pair(text, name, changingValue = false) {
@@ -280,10 +281,10 @@ function decide(snapshot, memory, rules) {
   if (snapshot.pull) return choose(snapshot.pull, 'Вываживаю рыбу', { fishing: true });
 
   if (memory.selling) {
-    if (snapshot.fishSale && !memory.saleSent) return choose(snapshot.fishSale, 'Садок заполнен. Продаю рыбу', { sale: true });
+    if (snapshot.fishSale && !memory.saleSent) return choose(snapshot.fishSale, 'Удерживаю кнопку продажи рыбы', { sale: true, hold: true });
     if (canReturnFromSale(snapshot, memory)) return choose(snapshot.gameLink, 'Возвращаюсь из садка к рыбалке', { saleReturn: true });
     if (has('Закинуть ещё') || has('Закинуть удочку')) return stop('Не удалось подтвердить открытие садка или продажу.');
-    return wait('Ожидаю садок или результат продажи', 12000);
+    return wait(memory.saleSent ? 'Жду подтверждения продажи рыбы' : 'Ожидаю садок', 20000);
   }
 
   if (!memory.treating && (inAnomaly || memory.anomaly)) {

@@ -84,7 +84,7 @@ function fingerprint(screen) {
 }
 
 function hasGameActions(screen, memory) {
-  return Boolean(screen?.hasKeyboard && screen.buttons.length || screen?.challenge || screen?.pull || screen?.fishSale || canReturnFromSale(screen, memory));
+  return Boolean(screen?.hasKeyboard && screen.buttons.length || screen?.challenge || screen?.pull || screen?.fishSale || memory?.selling && screen?.gameLink);
 }
 
 async function run() {
@@ -238,7 +238,7 @@ async function run() {
           log('reconnected', 'Игровые кнопки снова доступны.', screen);
         }
         const key = fingerprint(screen);
-        if (key === lastClick && !screen.error && !memory.exiting && !canReturnFromSale(screen, memory)) {
+        if (key === lastClick && !screen.error && !memory.exiting && !memory.saleSent && !canReturnFromSale(screen, memory)) {
           if (Date.now() - clickedAt > 18000) pause('После последнего нажатия игра не обновилась. Проверьте игровой экран.');
           await delay(rules.pollMilliseconds);
           continue;

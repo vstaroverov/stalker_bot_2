@@ -55,18 +55,19 @@ function readScreen() {
       break;
     }
   }
-  const global = buttonsIn(document.body, true).filter(b => !b.disabled);
+  const visibleButtons = buttonsIn(document.body, true);
+  const global = visibleButtons.filter(b => !b.disabled);
   if (!challenge && keys && !buttons.some(b => /^Закинуть/u.test(b.label) && !b.disabled) && /рыб|леск|тянуть/iu.test(history.slice(-420))) {
     const pulls = global.filter(b => baseLabel(b.label) === 'Тянуть');
     if (pulls.length === 1) pull = pulls[0];
   }
-  const sale = global.filter(b => /^Продать всю рыбу(?:\s*\([^)]+\))?$/iu.test(b.label));
+  const sale = visibleButtons.filter(b => /^Продать всю рыбу(?:\s*\([^)]+\))?$/iu.test(b.label));
   const game = global.filter(b => baseLabel(b.label) === 'Игра');
-  const saleComplete = /садок\s*[:\n]?\s*0\s*\/\s*25|садок пуст/iu.test(rawText.slice(-3000));
+  const saleComplete = /рыболовный садок\s+рыба\s+0\s*\/\s*\d+|садок\s*[:\n]?\s*0\s*\/\s*\d+|садок пуст/iu.test(rawText.slice(-3000));
   const errorText = [...document.querySelectorAll('[role="alert"], [role="status"]')]
     .filter(onscreen).map(el => flatten(el.innerText))
     .find(text => /не удалось|ошибка|попробуйте ещ[её] раз/iu.test(text))
     ?? rawText.slice(-400).split('\n').find(text => /Не удалось, попробуйте ещ[её] раз/iu.test(text))?.trim();
   const error = Boolean(errorText);
-  return { history, latest, buttons, challenge, pull, error, errorText, hasKeyboard: Boolean(keys), fishSale: sale.length === 1 ? sale[0] : null, saleComplete, gameLink: game.length === 1 ? game[0] : null };
+  return { history, latest, buttons, challenge, pull, error, errorText, hasKeyboard: Boolean(keys), fishSale: sale.length === 1 && !sale[0].disabled ? sale[0] : null, hasSaleControl: sale.length > 0, saleComplete, gameLink: game.length === 1 ? game[0] : null };
 }

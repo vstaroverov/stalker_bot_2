@@ -87,6 +87,11 @@ function verifyRules() {
   assert.equal(action('Наживка: 7\nСадок: 34/35', fish.slice(1)).button.label, 'Садок');
   const soldWithShells = screen('Рыболовный садок рыба 2 / 25', [], { saleComplete: false, gameLink: { label: 'Игра' } });
   const returnToFishing = decide(soldWithShells, { selling: true, saleSent: true }, rules);
+  const sellButton = { label: 'Продать всю рыбу (удерж.)' };
+  const keepnetBeforeSale = screen('Рыболовный садок рыба 26 / 35', [], { fishSale: sellButton, hasSaleControl: true, gameLink: { label: 'Игра' } });
+  assert.equal(decide(keepnetBeforeSale, { selling: true }, rules).hold, true);
+  assert.equal(decide(keepnetBeforeSale, { selling: true, saleSent: true }, rules).type, 'wait');
+  assert.equal(decide({ ...keepnetBeforeSale, fishSale: null }, { selling: true, saleSent: true }, rules).type, 'wait');
   assert.equal(returnToFishing.button.label, 'Игра');
   assert.equal(returnToFishing.saleReturn, true);
   assert.equal(decide(soldWithShells, { selling: true, saleSent: false }, rules).saleReturn, true);
