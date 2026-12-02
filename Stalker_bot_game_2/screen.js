@@ -2,7 +2,7 @@
 
 function readScreen() {
   const keys = document.getElementById('game-kb');
-  const all = 'button, [role="button"], a[href]';
+  const all = 'button, [role="button"], [role="tab"], a[href]';
   const visible = el => el.getClientRects().length > 0 && getComputedStyle(el).visibility === 'visible';
   const onscreen = el => {
     const box = el.getBoundingClientRect();
@@ -71,5 +71,32 @@ function readScreen() {
     .find(text => /не удалось|ошибка|попробуйте ещ[её] раз/iu.test(text))
     ?? rawText.slice(-400).split('\n').find(text => /Не удалось, попробуйте ещ[её] раз/iu.test(text))?.trim();
   const error = Boolean(errorText);
-  return { history, latest, buttons, challenge, pull, error, errorText, hasKeyboard: Boolean(keys), fishSale: sale.length === 1 && !sale[0].disabled ? sale[0] : null, hasSaleControl: sale.length > 0, saleComplete, gameLink: game.length === 1 ? game[0] : null };
+  const foodShop = {};
+  if (location.hash === '#/shop') {
+    foodShop.inShop = true;
+    foodShop.village = /Торговый хаб\s*[«"]Деревня Новичков[»"]/iu.test(rawText);
+    const controls = buttonsIn(document.body);
+    const element = control => document.querySelector(control.selector);
+    foodShop.returnLink = controls.find(control => control.label === 'Игра' && element(control)?.getAttribute('href') === '#/game');
+    const tab = controls.find(control => control.label === 'Расходники' && element(control)?.matches('[role="tab"]'));
+    foodShop.supplies = tab && element(tab)?.getAttribute('aria-selected') !== 'true' ? tab : null;
+    foodShop.item = controls.find(control => {
+      const node = element(control);
+      const name = node?.getAttribute('aria-label') || node?.innerText.split('\n')[0].trim();
+      return /^Сгущ[её]нка$/iu.test(name ?? '');
+    }) ?? null;
+    const panel = [...document.querySelectorAll('aside, [role="complementary"]')].find(node =>
+      visible(node) && /^Сгущ[её]нка$/iu.test(node.getAttribute('aria-label') ?? ''));
+    if (panel) {
+      const input = [...panel.querySelectorAll('input')].find(node => visible(node) && node.getAttribute('aria-label') === 'Сколько купить');
+      if (input) foodShop.quantity = { label: 'Количество сгущёнки', selector: path(input), value: input.value };
+      const stock = (panel.innerText || '').match(/Есть у вас\s*(\d+)\s*шт/iu);
+      foodShop.stock = stock ? Number(stock[1]) : null;
+      foodShop.buy = buttonsIn(panel).find(control => !control.disabled && /^Купить\s+10\s*шт\./iu.test(control.label)) ?? null;
+    }
+  } else {
+    foodShop.link = global.find(button => button.label === 'Магазин' && document.querySelector(button.selector)?.getAttribute('href') === '#/shop');
+    foodShop.menu = global.find(button => button.label === 'Торговля');
+  }
+  return { history, latest, buttons, challenge, pull, error, errorText, hasKeyboard: Boolean(keys), fishSale: sale.length === 1 && !sale[0].disabled ? sale[0] : null, hasSaleControl: sale.length > 0, saleComplete, gameLink: game.length === 1 ? game[0] : null, foodShop };
 }

@@ -375,8 +375,47 @@ function decide(snapshot, memory, rules) {
   if (has('Прервать') && buttons.length === 1 && /обыск займ[её]т/iu.test(tail)) return wait('Жду окончания обыска', 21 * 60 * 1000);
 
   const zone = has('Исследовать') && by(/^(?:🔥\s*)?Кост[её]р$/iu);
-  const locationLine = last(snapshot.history, /(?:^|\n)[^\S\r\n]*Локация:[^\S\r\n]*([^\r\n]+)/giu);
-  const location = locationLine?.[1]?.trim();
+  const locationLine = last(snapshot.history, /(?:^|\n)[^\S\r\n]*(?:Локация:[^\S\r\n]*([^\r\n]+)|(?:🏡\s*)?(Деревня Новичков)[^\S\r\n]*(?=\r?\n|$))/giu);
+  const location = (locationLine?.[1] ?? locationLine?.[2])?.trim();
+  const foodTrip = memory.foodTrip;
+  if (foodTrip) {
+    const shop = snapshot.foodShop;
+    const village = zoneName(location) === beginnerVillage;
+    if (shop?.inShop) {
+      if (foodTrip.bought) return wait('Жду возвращение из магазина', 20000);
+      if (!shop.village) return wait('Жду магазин Деревни Новичков', 20000);
+      if (foodTrip.expectedStock !== undefined) {
+        const gameLink = shop.returnLink ?? snapshot.gameLink;
+        if (shop.stock >= foodTrip.expectedStock && gameLink) {
+          return choose(gameLink, 'Покупка подтверждена. Возвращаюсь в игру', { foodBought: true, foodStoreAction: true });
+        }
+        return wait('Жду подтверждение покупки 10 банок сгущёнки', 25000);
+      }
+      if (shop.supplies) return choose(shop.supplies, 'Открываю расходники', { foodStoreAction: true });
+      if (!shop.quantity && shop.item) return choose(shop.item, 'Выбираю сгущёнку', { foodStoreAction: true });
+      if (shop.quantity && shop.quantity.value !== '10') return choose(shop.quantity, 'Указываю 10 банок', { foodQuantity: 10 });
+      if (shop.buy && Number.isInteger(shop.stock)) return choose(shop.buy, 'Покупаю 10 банок сгущёнки', { hold: true, foodPurchase: shop.stock + 10, foodStoreAction: true });
+      return wait('Жду доступную покупку сгущёнки', 20000);
+    }
+    if (foodTrip.destination) {
+      if (zoneName(location) !== foodTrip.destination) return wait('Жду прибытия: ' + foodTrip.destination, 120000);
+      delete foodTrip.destination;
+    }
+    const target = foodTrip.bought ? foodTrip.origin : beginnerVillage;
+    if (foodTrip.bought && (zone || village && has('Костёр')) && zoneName(location) === target) {
+      delete memory.foodTrip;
+    } else if (!foodTrip.bought && village && has('Костёр')) {
+      if (shop?.link) return choose(shop.link, 'Открываю магазин деревни');
+      if (shop?.menu) return choose(shop.menu, 'Открываю меню торговли');
+      return wait('Жду ссылку на магазин деревни', 20000);
+    } else if (zone || village) {
+      const step = travelStep(location, target, find);
+      if (!step) return stop('Не найден переход для пополнения еды из «' + location + '» в «' + target + '».');
+      return choose(step.button, 'Иду за едой: ' + step.next, { foodDestination: step.next });
+    } else {
+      return wait('Жду маршрут для пополнения еды', 120000);
+    }
+  }
   if (memory.checkBolts && memory.boltOrigin && fold(location) === fold('Свалка') && has('Прервать поиск')) {
     const search = last(snapshot.history, /Вы приступили к поиску болтов!/giu);
     if (search && search.index > locationLine.index) {
@@ -520,8 +559,11 @@ function decide(snapshot, memory, rules) {
     if (portion) return choose(portion.button, 'Восстанавливаю сытость');
     return click('Назад', 'Сытости достаточно', { leaveSnack: true });
   }
-  if (memory.snacking && has('Назад')) {
+  if (has('Назад') && (memory.snacking || /Что съешь\?/iu.test(tail))) {
     if (satiety && satiety.percent > rules.snackAtOrBelowPercent) return click('Назад', 'Сытости достаточно', { leaveSnack: true });
+    if (snapshot.canRestock && satiety && zoneName(location) && buttons.length === 1) {
+      return click('Назад', 'Еда закончилась. Иду за сгущёнкой', { leaveSnack: true, restockOrigin: zoneName(location) });
+    }
     return stop('Закончилась знакомая еда.');
   }
   if (memory.huntDestination) return wait('Жду прибытия: ' + memory.huntDestination, 120000);

@@ -15,7 +15,19 @@ let teaching = false;
 
 const page = {
   connected: () => true,
-  press: (action, holdMs) => press(action.button, action.hold ? holdMs : 0),
+  press: (action, holdMs) => {
+    if (action.foodQuantity) {
+      const input = document.querySelector(action.button.selector);
+      if (location.hash !== '#/shop' || !(input instanceof HTMLInputElement) ||
+          input.getAttribute('aria-label') !== 'Сколько купить' || action.foodQuantity !== 10) throw Error('Поле количества сгущёнки изменилось.');
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(input, '10');
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      input.dispatchEvent(new Event('change', { bubbles: true }));
+      return true;
+    }
+    if (action.foodStoreAction) document.querySelector(action.button.selector)?.scrollIntoView({ block: 'nearest' });
+    return press(action.button, action.hold ? holdMs : 0);
+  },
   bringToFront: async () => {}
 };
 
@@ -32,6 +44,7 @@ function readGameScreen() {
     button.color = colorFromCss(button.colors[0]) ?? colorFromCss(button.colors[1]);
   }
   result.latest = result.history.slice(-1050);
+  result.canRestock = true;
   return result;
 }
 

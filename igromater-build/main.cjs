@@ -71,6 +71,7 @@ function freshMemory(previous, screen) {
   return {
     ...(sameStop ? previous : {}), route: sameStop ? previous.route : new AnomalyRoute(),
     boltSupply: previous?.boltSupply,
+    foodTrip: previous?.foodTrip,
     checkBolts: previous?.checkBolts,
     anomaly: screen.buttons.some(b => /Выйти из аномалии|Продолжить поиск/u.test(b.label)) || (sameStop && previous.anomaly),
     noisy: Boolean((sameStop && previous.noisy) || /аномалия\s+«Глухая»/iu.test(screen.history.slice(-1400))),
@@ -80,11 +81,11 @@ function freshMemory(previous, screen) {
 
 function fingerprint(screen) {
   const choices = screen.challenge?.options.map(b => [b.label, b.color]);
-  return JSON.stringify([screen.history.slice(-2500), screen.buttons.map(b => [b.label, b.disabled]), screen.challenge?.question, choices, screen.pull?.label, screen.fishSale?.label, screen.saleComplete]);
+  return JSON.stringify([screen.history.slice(-2500), screen.buttons.map(b => [b.label, b.disabled]), screen.challenge?.question, choices, screen.pull?.label, screen.fishSale?.label, screen.saleComplete, screen.foodShop]);
 }
 
 function hasGameActions(screen, memory) {
-  return Boolean(screen?.hasKeyboard && screen.buttons.length || screen?.challenge || screen?.pull || screen?.fishSale || memory?.selling && screen?.gameLink);
+  return Boolean(screen?.hasKeyboard && screen.buttons.length || screen?.challenge || screen?.pull || screen?.fishSale || memory?.selling && screen?.gameLink || memory?.foodTrip && screen?.foodShop?.inShop);
 }
 
 async function run() {
@@ -239,7 +240,7 @@ async function run() {
           log('reconnected', 'Игровые кнопки снова доступны.', screen);
         }
         const key = fingerprint(screen);
-        if (key === lastClick && !screen.error && !memory.exiting && !memory.saleSent && !canReturnFromSale(screen, memory)) {
+        if (key === lastClick && !screen.error && !memory.exiting && !memory.saleSent && memory.foodTrip?.expectedStock === undefined && !canReturnFromSale(screen, memory)) {
           if (Date.now() - clickedAt > 18000) pause('После последнего нажатия игра не обновилась. Проверьте игровой экран.');
           await delay(rules.pollMilliseconds);
           continue;
@@ -290,7 +291,7 @@ async function run() {
           await delay(rules.pollMilliseconds);
           continue;
         }
-        if (forbidden(action.button.label) && !action.sale) { pause(`Действие «${action.button.label}» требует ручного выбора.`); continue; }
+        if (forbidden(action.button.label) && !action.sale && !action.foodPurchase) { pause(`Действие «${action.button.label}» требует ручного выбора.`); continue; }
         waitingFor = '';
         const inBattle = Boolean(action.battle);
         battleActions = inBattle ? battleActions + 1 : 0;
@@ -325,6 +326,13 @@ async function run() {
         if (action.huntDestination) memory.huntDestination = action.huntDestination;
         if (action.fleeMenu) memory.fleeMenu = true;
         if (action.flee) memory.fleeMenu = false;
+        if (action.restockOrigin) memory.foodTrip = { origin: action.restockOrigin };
+        if (action.foodDestination) memory.foodTrip.destination = action.foodDestination;
+        if (action.foodPurchase) memory.foodTrip.expectedStock = action.foodPurchase;
+        if (action.foodBought) {
+          memory.foodTrip.bought = true;
+          delete memory.foodTrip.expectedStock;
+        }
         if (action.boltSearch) memory.boltSupply.searchHistory = screen.history;
         if (action.treatment !== undefined) Object.assign(memory, { treating: true, medkitSent: false, hpBeforeTreatment: action.treatment });
         if (action.medkit) memory.medkitSent = true;
