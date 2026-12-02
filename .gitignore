@@ -1,0 +1,10 @@
+*.pem
+*.key
+*.crx
+*.zip
+*.exe
+*.jsonl
+local-release.json
+logs/
+runtime/
+node_modules/

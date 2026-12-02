@@ -1,0 +1,14 @@
+{
+  "manifest_version": 3,
+  "name": "Игроматер для StalkerBot",
+  "version": "1.0.0",
+  "description": "Связывает Игроматер с открытой вкладкой StalkerBot.",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAox3scU3HaVHmJY8xDg8BtTUc33iAgkBVJP5U1zEDTQk6cGf7VBdoqSscRzo9Huz57nP99TvkMuJfLiwZzaCB5gfKlP/6lsqhAzhrvUkFemJCg2uiLrcbvn5eZAYzU1HDpz5iccesIlfHId7fCZr9ORPQm9ZwSxU7P6scMS+0sTcGFH4VoCXGP+k2bUJ08e6P0eQOfDJM07whaKtph4IE9ca612Qdc9hypghD/JMv5LhMVfWWjVLDpOtKKYv7JoUAGiFC5af9exeB3B7xGaHucDDaG2lYpO2rKw9njLjJP+8de0JF5gkrOhHyAe53rDLXYe6UL7mAht+d5AvgaTtzFQIDAQAB",
+  "host_permissions": ["http://127.0.0.1:18764/*"],
+  "background": { "service_worker": "worker.js" },
+  "content_scripts": [{
+    "matches": ["https://stalkerbot.ru/miniapp", "https://stalkerbot.ru/miniapp/*"],
+    "js": ["screen.js", "game.js"],
+    "run_at": "document_idle"
+  }]
+}

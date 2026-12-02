@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Stalker_bot_game_2</title>
+  <link rel="stylesheet" href="panel.css">
+  <script src="engine.js" defer></script>
+  <script src="panel.js" defer></script>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Stalker_bot_game_2</h1>
+      <div id="version" class="version"></div>
+    </div>
+    <button id="show-game" class="link" type="button">Открыть игру</button>
+  </header>
+  <main>
+    <section class="card" aria-label="Статус игры">
+      <div id="mode" class="mode" data-mode="chrome">Подключение</div>
+      <div id="message" aria-live="polite">Ищу вкладку StalkerBot…</div>
+      <button id="refresh-game" type="button">Обновить вкладку</button>
+      <dl>
+        <div><dt>Здоровье</dt><dd id="hp">—</dd></div>
+        <div><dt>Сытость</dt><dd id="satiety">—</dd></div>
+        <div><dt>Садок</dt><dd id="fish">—</dd></div>
+        <div><dt>Сигнал</dt><dd id="signal">—</dd></div>
+      </dl>
+    </section>
+    <section class="controls" aria-label="Управление">
+      <label for="hunt-zone">Зоны для исследования</label>
+      <select id="hunt-zone">
+        <option value="random">Случайная</option>
+      </select>
+      <fieldset id="hunt-levels">
+        <legend>Опасность зоны</legend>
+        <label><input type="checkbox" value="safe" checked> Безопасно</label>
+        <label><input type="checkbox" value="quiet" checked> Тихо</label>
+        <label><input type="checkbox" value="calm" checked> Спокойно</label>
+        <label><input type="checkbox" value="dangerous"> Настороже</label>
+      </fieldset>
+      <button class="primary" data-action="start" type="button">Играть / продолжить</button>
+      <button data-action="pause" type="button">Пауза</button>
+      <button data-action="finishAnomaly" type="button">Стоп после аномалии</button>
+    </section>
+    <section id="training" class="card" hidden aria-label="Дообучение">
+      <h2>Дообучение</h2>
+      <div id="training-actions" class="controls"></div>
+      <small id="training-feedback" aria-live="polite"></small>
+    </section>
+    <details>
+      <summary>Последняя остановка</summary>
+      <pre id="last-stop">Остановок пока не было.</pre>
+    </details>
+    <details>
+      <summary>Журнал и правила</summary>
+      <button id="export" type="button">Скачать журнал</button>
+      <label for="rules">Игровые правила в JSON</label>
+      <textarea id="rules" rows="10" spellcheck="false"></textarea>
+      <button id="save" type="button">Сохранить правила</button>
+      <small id="feedback" aria-live="polite"></small>
+    </details>
+  </main>
+</body>
+</html>

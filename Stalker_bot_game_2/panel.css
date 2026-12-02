@@ -1,0 +1,29 @@
+:root { color-scheme: dark; font: 14px/1.5 "Segoe UI", sans-serif; background: #131913; color: #ebf1e6; }
+body { margin: 0 auto; max-width: 480px; min-width: 0; }
+header, main { padding: 16px; }
+header { border-bottom: 1px solid #354434; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; justify-content: space-between; }
+h1 { font-size: 16px; margin: 0; overflow-wrap: anywhere; }
+h2 { font-size: 15px; margin: 0 0 8px; }
+.version { color: #b8c6b2; font-size: 12px; margin-top: 2px; }
+main { display: grid; gap: 14px; }
+.card, details { background: #1c271c; border: 1px solid #354434; border-radius: 14px; padding: 14px; min-width: 0; }
+.mode { color: #e6d39e; font-weight: 700; }
+.mode::before { content: "●"; margin-right: .55em; }
+.mode[data-mode=ready], .mode[data-mode=running], .mode[data-mode=waiting] { color: #b1e48d; }
+.mode[data-mode=closed] { color: #ffad9f; }
+#message { margin-top: 5px; min-height: 3em; overflow-wrap: anywhere; }
+dl { margin: 10px 0 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+dt { color: #b8c6b2; font-size: 12px; }
+dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
+.controls { display: grid; gap: 8px; }
+select { width: 100%; background: #233023; color: inherit; border: 1px solid #4c6148; border-radius: 9px; padding: 8px; font: inherit; }
+fieldset { border: 1px solid #4c6148; border-radius: 9px; margin: 0; }
+fieldset label { margin: 4px 0; }
+button { border: 1px solid #4c6148; color: inherit; background: #233023; border-radius: 9px; padding: 8px 10px; font: inherit; cursor: pointer; }
+button:hover, button:focus-visible { border-color: #b1e48d; }
+.primary { background: #b1e48d; color: #172312; font-weight: 700; }
+.link { background: transparent; padding: 5px 8px; }
+summary { cursor: pointer; }
+details button, label, small { display: block; margin-top: 10px; }
+pre { white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; margin-bottom: 0; }
+textarea { width: 100%; box-sizing: border-box; font: 12px/1.4 monospace; margin-top: 6px; resize: vertical; }

@@ -1,0 +1,20 @@
+{
+  "manifest_version": 3,
+  "name": "Stalker_bot_game_2",
+  "version": "2.3.9",
+  "description": "Панель управления StalkerBot",
+  "permissions": ["storage", "sidePanel", "alarms"],
+  "host_permissions": ["https://stalkerbot.ru/miniapp*"],
+  "background": { "service_worker": "worker.js" },
+  "action": { "default_title": "Открыть Stalker_bot_game_2" },
+  "side_panel": { "default_path": "panel.html" },
+  "content_scripts": [{
+    "matches": ["https://stalkerbot.ru/miniapp", "https://stalkerbot.ru/miniapp/*"],
+    "js": ["engine.js", "screen.js", "runner.js"],
+    "run_at": "document_idle"
+  }],
+  "web_accessible_resources": [{
+     "resources": ["panel.html"],
+     "matches": ["https://stalkerbot.ru/*"]
+  }]
+}
