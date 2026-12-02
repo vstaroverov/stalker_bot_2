@@ -358,6 +358,12 @@ function decide(snapshot, memory, rules) {
     if (has('Бросить болт')) return click('Бросить болт', 'Разведываю проход болтом');
     const back = exits.find(b => direction(b.label) === cell.parent);
     if (back) return move(back, 'Все ветки проверены. Возвращаюсь на развилку', true);
+    const cameFrom = last(tail, /Вы пришли с (Севера|Юга|Запада|Востока)(?![а-яё])/giu)?.[1];
+    const origin = { севера: 'Север', юга: 'Юг', запада: 'Запад', востока: 'Восток' }[fold(cameFrom)];
+    const known = exits.filter(b => b.label.startsWith('👣') && !cell.tried.has(direction(b.label)));
+    const onward = known.find(b => direction(b.label) !== origin);
+    if (onward) return move(onward, 'Проверяю отмеченный проход', false);
+    if (known.length) return move(known[0], 'Возвращаюсь по отмеченному проходу', true);
     return stop('В аномалии не осталось понятного пути.');
   }
 

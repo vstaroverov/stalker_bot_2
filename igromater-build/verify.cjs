@@ -15,6 +15,13 @@ function verifyRules() {
   const memory = { route: new AnomalyRoute() };
   const action = (history, labels, extra) => decide(screen(history, labels, extra), memory, rules);
   const end = ['Выйти из аномалии', 'Лечение'];
+  const markedRoute = new AnomalyRoute();
+  const markedBranch = screen('Вы пришли с Запада. Проход дальше виден.\nСигнал: 20 ▲ крепнет (+4)\nЗдоровье 757/1410', ['👣 Запад', '👣 Восток', ...end]);
+  assert.equal(decide(markedBranch, { route: markedRoute }, rules).button.label, '👣 Восток');
+  markedRoute.cell().tried.add('Восток');
+  assert.equal(decide(markedBranch, { route: markedRoute }, rules).button.label, '👣 Запад');
+  markedRoute.cell().tried.add('Запад');
+  assert.equal(decide(markedBranch, { route: markedRoute }, rules).type, 'pause');
   const exitMemory = { route: new AnomalyRoute(), anomaly: true, exiting: true, exitAttempt: { count: 1, time: Date.now() } };
   const exitSnapshot = screen('Здоровье 1293/1410\nСигнал: пусто', end);
   assert.equal(decide(exitSnapshot, exitMemory, rules).type, 'wait');
