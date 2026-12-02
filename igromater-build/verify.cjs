@@ -15,6 +15,11 @@ function verifyRules() {
   const memory = { route: new AnomalyRoute() };
   const action = (history, labels, extra) => decide(screen(history, labels, extra), memory, rules);
   const end = ['Выйти из аномалии', 'Лечение'];
+  const fluctuatingHp = 'Здоровье\n294 / 1 410\n21 %\nЗдоровье\n294\n247\n / 1 410\n21 %\n18 %\nЗдоровье\n200\n68\n / 1 410\n14 %\n5 %';
+  const healing = action(fluctuatingHp, ['Восток', ...end]);
+  assert.equal(healing.button.label, 'Лечение');
+  assert.equal(healing.treatment, 100 * 68 / 1410);
+  assert.equal(action('Здоровье\n247\n294\n / 1 410\n18 %\n21 %', ['Восток', ...end]).button.label, 'Восток');
   const markedRoute = new AnomalyRoute();
   const markedBranch = screen('Вы пришли с Запада. Проход дальше виден.\nСигнал: 20 ▲ крепнет (+4)\nЗдоровье 757/1410', ['👣 Запад', '👣 Восток', ...end]);
   assert.equal(decide(markedBranch, { route: markedRoute }, rules).button.label, '👣 Восток');

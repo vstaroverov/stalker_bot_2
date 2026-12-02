@@ -138,9 +138,10 @@ function canReturnFromSale(screen, memory) {
     (memory.saleSent || (!screen.fishSale && /рыболовный садок/iu.test(screen.history))));
 }
 
-function pair(text, name) {
+function pair(text, name, changingValue = false) {
   const amount = '(\\d{1,3}(?:[ \\u00a0\\u202f]\\d{3})+|\\d+)';
-  const m = last(text, new RegExp(`${name}\\s*:?\\s*${amount}\\s*[/∕]\\s*${amount}`, 'giu'));
+  const previous = changingValue ? '(?:\\d+(?:[ \\u00a0\\u202f]\\d{3})*[^\\S\\r\\n]*\\r?\\n[^\\S\\r\\n]*)?' : '';
+  const m = last(text, new RegExp(name + '\\s*:?\\s*' + previous + amount + '\\s*[/∕]\\s*' + amount, 'giu'));
   if (!m) return null;
   const [current, max] = [numeric(m[1]), numeric(m[2])];
   return max > 0 && current <= max ? { current, max, percent: 100 * current / max } : null;
@@ -154,7 +155,7 @@ function parseBattle(history) {
   const encounter = last(before, /(?:^|\n)[^\S\r\n]*([^\n\d][^\n]*?)[^\S\r\n]*(?:\n[^\S\r\n]*|[^\S\r\n]+)(\d[\d \u00a0\u202f]*)\s*\/\s*(\d[\d \u00a0\u202f]*)(?:[^\S\r\n]*\n[^\S\r\n]*\d+\s*%)?[^\S\r\n]*(?=\r?\n|$)/gu);
   const after = text.slice(attack.index + attack[0].length);
   const playerAttack = last(after, /Ваша атака:[^\S\r\n]*(\d+(?:[ \u00a0\u202f]\d{3})*)(?:[^\S\r\n]+(\d+)\s*%)?/giu);
-  const hp = pair(history, 'Здоровье');
+  const hp = pair(history, 'Здоровье', true);
   return {
     enemy: encounter?.[1]?.trim(),
     enemyHealth: encounter ? numeric(encounter[2]) : undefined,
@@ -172,7 +173,7 @@ function parse(snapshot) {
   const text = snapshot.history;
   const signal = last(text, /Сигнал[^\S\r\n]*:[^\S\r\n]*([^\r\n]*)/giu)?.[1];
   return {
-    hp: pair(text, 'Здоровье'),
+    hp: pair(text, 'Здоровье', true),
     satiety: pair(text, 'Сытость'),
     bag: pair(text, 'Садок'),
     bait: Number(last(text, /Наживк[аи](?:\s+осталось)?\s*:\s*(\d+)/giu)?.[1] ?? NaN),
