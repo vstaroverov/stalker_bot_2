@@ -75,6 +75,9 @@ function verifyRules() {
   assert.equal(action('Здоровье 1 410 / 1 410\nСытость: 130/150', ['Исследовать', 'Костёр']).button.label, 'Исследовать');
   assert.equal(action('Здоровье 1220 / 1410\nСытость: 130/150', ['Исследовать', 'Костёр']).button.label, 'Костёр');
   const fish = ['Закинуть ещё', 'Исследовать дальше', 'Уйти', 'Садок'];
+  assert.equal(action('Наживка: 7\nСадок: 24/35', fish.slice(0, 3)).button.label, 'Закинуть ещё');
+  assert.equal(action('Наживка: 7\nСадок: 34/35', fish).button.label, 'Садок');
+  assert.equal(action('Наживка: 7\nСадок: 34/35', fish.slice(0, 3)).type, 'wait');
   const soldWithShells = screen('Рыболовный садок рыба 2 / 25', [], { saleComplete: false, gameLink: { label: 'Игра' } });
   const returnToFishing = decide(soldWithShells, { selling: true, saleSent: true }, rules);
   assert.equal(returnToFishing.button.label, 'Игра');
