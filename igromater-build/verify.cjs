@@ -78,8 +78,10 @@ function verifyRules() {
   assert.equal(action('Наживка: 7\nСадок: 24/35', fish.slice(0, 3)).button.label, 'Закинуть ещё');
   assert.equal(action('Наживка: 7\nСадок: 34/35', fish).button.label, 'Садок');
   const fullWithoutKeepnet = action('Наживка: 7\nСадок: 34/35', fish.slice(0, 3));
-  assert.equal(fullWithoutKeepnet.type, 'pause');
-  assert.match(fullWithoutKeepnet.reason, /34\/35.*Откройте садок вручную/u);
+  assert.equal(fullWithoutKeepnet.type, 'wait');
+  assert.equal(fullWithoutKeepnet.timeout, Infinity);
+  assert.match(fullWithoutKeepnet.reason, /34\/35.*Жду кнопку/u);
+  assert.equal(action('Наживка: 7\nСадок: 34/35', fish.slice(1)).button.label, 'Садок');
   const soldWithShells = screen('Рыболовный садок рыба 2 / 25', [], { saleComplete: false, gameLink: { label: 'Игра' } });
   const returnToFishing = decide(soldWithShells, { selling: true, saleSent: true }, rules);
   assert.equal(returnToFishing.button.label, 'Игра');
