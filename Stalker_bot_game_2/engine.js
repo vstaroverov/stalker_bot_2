@@ -451,7 +451,7 @@ function decide(snapshot, memory, rules) {
     if (!bag || !Number.isFinite(bait)) return stop('Не удалось прочитать садок или наживку.');
     const saleAt = Math.max(0, bag.max - (25 - rules.fishSaleAt));
     if (!memory.returnedFromSale && bag.current >= saleAt) {
-      if (!has('Садок')) return wait('Садок достиг порога продажи. Жду кнопку «Садок»', Infinity);
+      if (!has('Садок')) return stop('Садок ' + bag.current + '/' + bag.max + ', а кнопки «Садок» нет. Откройте садок вручную и продайте рыбу.');
       return click('Садок', 'Открываю заполненный садок', { selling: true });
     }
     if (bait === 0) return click('Исследовать дальше', 'Наживка закончилась', { fishingExit: true });
